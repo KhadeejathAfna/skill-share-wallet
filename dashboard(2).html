@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+
+  <script
+    async
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_YnJpZWYtbGFkeWJ1Zy03MC5jbGVyay5hY2NvdW50cy5kZXYk"
+    src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+  </script>
+</head>
+
+<body>
+  <h2>Welcome 🎉</h2>
+  <p id="userInfo">Loading user info...</p>
+  <p>Your account has been created successfully.</p>
+
+  <button id="logout">Logout</button>
+
+  <script>
+    window.addEventListener("load", async () => {
+      await Clerk.load();
+
+      const userInfo = document.getElementById("userInfo");
+
+      // Check if user is logged in
+      if (!Clerk.user) {
+        userInfo.textContent = "Not logged in. Redirecting...";
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 2000);
+        return;
+      }
+
+      // Display user information
+      const fullName = `${Clerk.user.firstName} ${Clerk.user.lastName}`;
+      const email = Clerk.user.emailAddresses?.[0]?.emailAddress || "No email";
+      
+      userInfo.innerHTML = `
+        <strong>Welcome, ${fullName}!</strong><br>
+        Email: ${email}<br>
+        Account created: ${new Date(Clerk.user.createdAt).toLocaleDateString()}
+      `;
+
+      console.log("User logged in:", Clerk.user);
+
+      document.getElementById("logout").onclick = async () => {
+        try {
+          await Clerk.signOut();
+          window.location.href = "index.html";
+        } catch (err) {
+          console.error("Logout error:", err);
+          alert("Logout failed: " + err.message);
+        }
+      };
+    });
+  </script>
+</body>
+</html>

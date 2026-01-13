@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Coding - Skill Share Wallet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Clerk.js -->
+    <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YnJpZWYtbGFkeWJ1Zy03MC5jbGVyay5hY2NvdW50cy5kZXYk" src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"></script>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, #f1f5f9, #ffffff);
+            padding-bottom: 100px;
+        }
+
+        /* Top Header */
+        .top-header {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(31, 60, 84, 0.1);
+            margin-bottom: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-weight: 700;
+            font-size: 20px;
+            color: #1F3C54;
+        }
+
+        .back-btn {
+            color: #1F3C54;
+            text-decoration: none;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 15px;
+        }
+
+        .back-btn:hover {
+            transform: translateX(-5px);
+            color: #1F3C54;
+        }
+
+        /* Search Bar */
+        .search-wrapper {
+            background: white;
+            border-radius: 25px;
+            padding: 12px 20px;
+            box-shadow: 0 5px 15px rgba(31, 60, 84, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input {
+            border: none;
+            outline: none;
+            width: 100%;
+            background: transparent;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        /* Language Categories */
+        .language-section {
+            margin-bottom: 40px;
+        }
+
+        .language-category {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            padding: 12px 15px;
+            border-radius: 10px;
+            background: white;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .language-category:hover {
+            border-color: #00b16a;
+            background: rgba(0, 177, 106, 0.05);
+        }
+
+        .language-category.active {
+            border-color: #00b16a;
+            background: rgba(0, 177, 106, 0.1);
+        }
+
+        .language-icon {
+            font-size: 28px;
+            width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .language-info h3 {
+            margin: 0;
+            font-size: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .language-info p {
+            margin: 3px 0 0 0;
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .show-more-btn {
+            background: none;
+            border: none;
+            color: #00b16a;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 0;
+        }
+
+        .show-more-btn:hover {
+            color: #00d084;
+            gap: 5px;
+        }
+
+        /* Items Carousel */
+        .items-carousel {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            overflow: hidden;
+            transition: grid-template-columns 0.3s ease;
+        }
+
+        .items-carousel.collapsed {
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        }
+
+        .items-carousel.expanded {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+
+        /* Video/Item Card */
+        .item-card {
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .item-thumbnail {
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .item-thumbnail.java {
+            background: linear-gradient(135deg, #f89820 0%, #e84e1f 100%);
+        }
+
+        .item-thumbnail.python {
+            background: linear-gradient(135deg, #3776ab 0%, #ffd43b 100%);
+        }
+
+        .item-thumbnail.javascript {
+            background: linear-gradient(135deg, #f7df1e 0%, #000 100%);
+        }
+
+        .item-thumbnail.csharp {
+            background: linear-gradient(135deg, #239120 0%, #0066cc 100%);
+        }
+
+        .item-thumbnail.php {
+            background: linear-gradient(135deg, #777bb4 0%, #201a2f 100%);
+        }
+
+        .item-thumbnail.ruby {
+            background: linear-gradient(135deg, #c41f1f 0%, #7c1e1e 100%);
+        }
+
+        .item-thumbnail.go {
+            background: linear-gradient(135deg, #00add8 0%, #0066cc 100%);
+        }
+
+        .item-thumbnail.cpp {
+            background: linear-gradient(135deg, #00599c 0%, #004482 100%);
+        }
+
+        .item-thumbnail.html {
+            background: linear-gradient(135deg, #e34c26 0%, #ff5e00 100%);
+        }
+
+        .item-thumbnail.css {
+            background: linear-gradient(135deg, #1572b6 0%, #33a9dc 100%);
+        }
+
+        .item-thumbnail.r {
+            background: linear-gradient(135deg, #276dc3 0%, #165cad 100%);
+        }
+
+        .item-thumbnail.swift {
+            background: linear-gradient(135deg, #fa7343 0%, #ff0000 100%);
+        }
+
+        .play-icon {
+            color: white;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .item-card:hover .play-icon {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .item-info {
+            padding: 12px;
+        }
+
+        .item-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-author {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .item-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+        }
+
+        .item-credits {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #333;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .item-views {
+            color: #999;
+        }
+
+        /* Show More / Show Less */
+        .toggle-items {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #00b16a, #00d084);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 177, 106, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .empty-text {
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* Container */
+        .content-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Loading Screen */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1F3C54, #2F5873);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: white;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.08);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .nav-link {
+            color: #6c757d;
+            font-size: 12px;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 0;
+        }
+
+        .nav-link i {
+            font-size: 22px;
+        }
+
+        .nav-link.active {
+            color: #00b16a;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .items-carousel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .show-more-btn {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="loadingScreen"><div class="spinner" style="width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.3); border-top: 4px solid white; border-radius: 50%; animation: spin 1s linear infinite;"></div></div>
+
+<!-- Top Header -->
+<div class="top-header">
+    <div style="display: flex; align-items: center;">
+        <a href="dashboard.html" class="back-btn"><i class="bi bi-chevron-left"></i></a>
+        <div class="header-title">Coding Tutorials</div>
+    </div>
+</div>
+
+<div class="content-container">
+    <!-- Search Bar -->
+    <div class="search-wrapper">
+        <i class="bi bi-search" style="color: #999;"></i>
+        <input type="text" class="search-input" id="searchInput" placeholder="Search tutorials, authors...">
+    </div>
+
+    <!-- Languages Container -->
+    <div id="languagesContainer"></div>
+
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+    <div class="container d-flex justify-content-between text-center py-2">
+        <a href="dashboard.html" class="nav-link"><i class="bi bi-play-circle"></i><span>Watch</span></a>
+        <a href="upload.html" class="nav-link"><i class="bi bi-cloud-arrow-up"></i><span>Upload</span></a>
+        <a href="coding.html" class="nav-link active"><i class="bi bi-search"></i><span>Coding</span></a>
+        <a href="dashboard.html" class="nav-link"><i class="bi bi-book"></i><span>Classes</span></a>
+        <a href="profile.html" class="nav-link"><i class="bi bi-person"></i><span>Profile</span></a>
+    </div>
+</nav>
+
+<style>
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+<script>
+    const languages = [
+        { name: 'Java', icon: '☕', key: 'java', description: 'Enterprise & Android' },
+        { name: 'Python', icon: '🐍', key: 'python', description: 'Data & AI' },
+        { name: 'JavaScript', icon: '⚙️', key: 'javascript', description: 'Web Development' },
+        { name: 'HTML/CSS', icon: '🎨', key: 'html', description: 'Web Design' },
+        { name: 'C#', icon: '🎮', key: 'csharp', description: 'Game & Desktop' },
+        { name: 'PHP', icon: '🐘', key: 'php', description: 'Server-side' },
+        { name: 'Ruby', icon: '💎', key: 'ruby', description: 'Web Framework' },
+        { name: 'Go', icon: '🐹', key: 'go', description: 'Cloud & Systems' },
+        { name: 'C++', icon: '⚡', key: 'cpp', description: 'Systems & Games' },
+        { name: 'CSS', icon: '🎭', key: 'css', description: 'Styling' },
+        { name: 'R', icon: '📊', key: 'r', description: 'Statistics' },
+        { name: 'Swift', icon: '🍎', key: 'swift', description: 'iOS Development' }
+    ];
+
+    // Mock data - in production, this would come from a server
+    const mockItems = {
+        java: [
+            { title: 'Java Basics Tutorial', author: 'John Dev', credits: 50, views: 2345, type: 'video' },
+            { title: 'Spring Boot Masterclass', author: 'Sarah Code', credits: 75, views: 5678, type: 'video' },
+            { title: 'Java Collections Framework', author: 'Mike Learn', credits: 45, views: 1234, type: 'video' },
+            { title: 'Java Streams & Lambdas', author: 'Anna Program', credits: 60, views: 3456, type: 'video' },
+            { title: 'Advanced Java Concurrency', author: 'David Expert', credits: 85, views: 4567, type: 'video' },
+            { title: 'Java Design Patterns', author: 'Emily Coder', credits: 70, views: 2890, type: 'video' }
+        ],
+        python: [
+            { title: 'Python for Beginners', author: 'Tom Tutor', credits: 40, views: 8901, type: 'video' },
+            { title: 'Data Analysis with Pandas', author: 'Lisa Data', credits: 65, views: 5432, type: 'video' },
+            { title: 'Django Web Framework', author: 'Chris Builder', credits: 70, views: 3210, type: 'video' },
+            { title: 'Machine Learning Basics', author: 'AI Master', credits: 90, views: 6789, type: 'video' },
+            { title: 'Python Flask Tutorial', author: 'Web Dev', credits: 55, views: 2456, type: 'video' },
+            { title: 'Python Automation', author: 'Script Pro', credits: 50, views: 4321, type: 'video' }
+        ],
+        javascript: [
+            { title: 'JavaScript ES6 Features', author: 'JS Expert', credits: 55, views: 7654, type: 'video' },
+            { title: 'React.js Tutorial', author: 'React Dev', credits: 80, views: 9876, type: 'video' },
+            { title: 'Vue.js Complete Guide', author: 'Vue Master', credits: 75, views: 5234, type: 'video' },
+            { title: 'Node.js Backend', author: 'Backend Pro', credits: 70, views: 6543, type: 'video' },
+            { title: 'TypeScript Mastery', author: 'Type Expert', credits: 65, views: 3456, type: 'video' },
+            { title: 'Async/Await in JS', author: 'Async Guru', credits: 45, views: 4567, type: 'video' }
+        ],
+        html: [
+            { title: 'HTML5 Complete Guide', author: 'HTML Hero', credits: 35, views: 5234, type: 'video' },
+            { title: 'CSS3 Animations', author: 'CSS Artist', credits: 50, views: 4321, type: 'video' },
+            { title: 'Responsive Design', author: 'Mobile Dev', credits: 60, views: 6789, type: 'video' },
+            { title: 'Flexbox Mastery', author: 'Layout Pro', credits: 40, views: 3456, type: 'video' },
+            { title: 'CSS Grid Tutorial', author: 'Grid Expert', credits: 45, views: 2890, type: 'video' },
+            { title: 'Bootstrap Framework', author: 'Framework Guy', credits: 55, views: 5678, type: 'video' }
+        ],
+        csharp: [
+            { title: 'C# Fundamentals', author: 'C# Master', credits: 50, views: 4321, type: 'video' },
+            { title: 'Unity Game Dev', author: 'Game Dev Pro', credits: 85, views: 7654, type: 'video' },
+            { title: 'ASP.NET Core', author: 'Web Master', credits: 75, views: 5432, type: 'video' },
+            { title: 'LINQ Tutorial', author: 'Query Expert', credits: 55, views: 2345, type: 'video' },
+            { title: 'Async Programming', author: 'Async Master', credits: 65, views: 3456, type: 'video' },
+            { title: 'OOP in C#', author: 'OOP Guru', credits: 60, views: 4567, type: 'video' }
+        ],
+        php: [
+            { title: 'PHP Basics', author: 'PHP Teacher', credits: 45, views: 3456, type: 'video' },
+            { title: 'Laravel Framework', author: 'Laravel Master', credits: 70, views: 6789, type: 'video' },
+            { title: 'MySQL Database', author: 'DB Expert', credits: 55, views: 4321, type: 'video' },
+            { title: 'WordPress Development', author: 'WP Dev', credits: 60, views: 5234, type: 'video' },
+            { title: 'PHP OOP', author: 'OOP Pro', credits: 50, views: 2345, type: 'video' },
+            { title: 'RESTful API', author: 'API Master', credits: 65, views: 3890, type: 'video' }
+        ],
+        ruby: [
+            { title: 'Ruby Basics', author: 'Ruby Dev', credits: 40, views: 2345, type: 'video' },
+            { title: 'Rails Framework', author: 'Rails Master', credits: 75, views: 5678, type: 'video' },
+            { title: 'Ruby Metaprogramming', author: 'Meta Expert', credits: 70, views: 3456, type: 'video' },
+            { title: 'Sinatra Framework', author: 'Web Builder', credits: 50, views: 2890, type: 'video' },
+            { title: 'Ruby Testing', author: 'Test Pro', credits: 55, views: 3210, type: 'video' },
+            { title: 'Ruby Gems', author: 'Gem Expert', credits: 45, views: 2567, type: 'video' }
+        ],
+        go: [
+            { title: 'Go Programming', author: 'Go Expert', credits: 55, views: 3456, type: 'video' },
+            { title: 'Microservices with Go', author: 'Micro Pro', credits: 75, views: 5234, type: 'video' },
+            { title: 'Concurrent Programming', author: 'Concurrency Master', credits: 70, views: 4321, type: 'video' },
+            { title: 'REST API in Go', author: 'API Dev', credits: 60, views: 3890, type: 'video' },
+            { title: 'Docker & Go', author: 'Docker Expert', credits: 65, views: 4567, type: 'video' },
+            { title: 'Golang Channels', author: 'Channel Pro', credits: 50, views: 2890, type: 'video' }
+        ],
+        cpp: [
+            { title: 'C++ Fundamentals', author: 'C++ Master', credits: 60, views: 4321, type: 'video' },
+            { title: 'Game Dev with C++', author: 'Game Pro', credits: 85, views: 6789, type: 'video' },
+            { title: 'STL Deep Dive', author: 'STL Expert', credits: 70, views: 3456, type: 'video' },
+            { title: 'Advanced C++', author: 'C++ Guru', credits: 80, views: 5234, type: 'video' },
+            { title: 'Memory Management', author: 'Memory Pro', credits: 65, views: 2890, type: 'video' },
+            { title: 'Unreal Engine', author: 'Engine Dev', credits: 90, views: 7654, type: 'video' }
+        ],
+        css: [
+            { title: 'CSS Mastery', author: 'CSS Guru', credits: 50, views: 5234, type: 'video' },
+            { title: 'CSS Grid Advanced', author: 'Grid Master', credits: 55, views: 4321, type: 'video' },
+            { title: 'SASS Preprocessing', author: 'SASS Pro', credits: 50, views: 3456, type: 'video' },
+            { title: 'CSS Transitions', author: 'Animation Dev', credits: 45, views: 2890, type: 'video' },
+            { title: 'Responsive Layouts', author: 'Layout Expert', credits: 55, views: 4567, type: 'video' },
+            { title: 'CSS Variables', author: 'Modern CSS', credits: 40, views: 2345, type: 'video' }
+        ],
+        r: [
+            { title: 'R Programming Basics', author: 'R Teacher', credits: 50, views: 3456, type: 'video' },
+            { title: 'Data Visualization', author: 'Data Viz Pro', credits: 65, views: 5234, type: 'video' },
+            { title: 'Statistical Analysis', author: 'Stats Master', credits: 70, views: 4321, type: 'video' },
+            { title: 'ggplot2 Mastery', author: 'Plot Expert', credits: 60, views: 3890, type: 'video' },
+            { title: 'Data Wrangling', author: 'Data Pro', credits: 55, views: 2567, type: 'video' },
+            { title: 'Machine Learning in R', author: 'ML Expert', credits: 75, views: 4567, type: 'video' }
+        ],
+        swift: [
+            { title: 'Swift Basics', author: 'Swift Dev', credits: 55, views: 4321, type: 'video' },
+            { title: 'iOS App Development', author: 'iOS Master', credits: 80, views: 6789, type: 'video' },
+            { title: 'SwiftUI Tutorial', author: 'UI Expert', credits: 70, views: 5234, type: 'video' },
+            { title: 'Swift Concurrency', author: 'Async Pro', credits: 65, views: 3456, type: 'video' },
+            { title: 'CoreData Mastery', author: 'Data Expert', credits: 60, views: 2890, type: 'video' },
+            { title: 'App Store Deployment', author: 'Deploy Pro', credits: 50, views: 2345, type: 'video' }
+        ]
+    };
+
+    let expandedLanguages = new Set();
+    let allItems = { ...mockItems };
+
+    async function initPage() {
+        try {
+            await Clerk.load();
+            document.getElementById('loadingScreen').style.display = 'none';
+
+            if (!Clerk.user) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            renderLanguages();
+            setupSearch();
+        } catch (err) {
+            console.error('Error:', err);
+            document.getElementById('loadingScreen').style.display = 'none';
+        }
+    }
+
+    function renderLanguages() {
+        const container = document.getElementById('languagesContainer');
+        let html = '';
+
+        languages.forEach(lang => {
+            const items = allItems[lang.key] || [];
+            const isExpanded = expandedLanguages.has(lang.key);
+            const displayCount = isExpanded ? items.length : 4;
+            const visibleItems = items.slice(0, displayCount);
+
+            html += `
+                <div class="language-section">
+                    <div class="language-category" onclick="toggleLanguage('${lang.key}')">
+                        <div class="language-icon">${lang.icon}</div>
+                        <div class="language-info">
+                            <h3>${lang.name}</h3>
+                            <p>${items.length} tutorials • ${lang.description}</p>
+                        </div>
+                    </div>
+
+                    ${visibleItems.length > 0 ? `
+                        <div style="margin-top: 15px;">
+                            <div class="items-carousel ${isExpanded ? 'expanded' : 'collapsed'}">
+                                ${visibleItems.map(item => createItemCard(item, lang.key)).join('')}
+                            </div>
+                            ${items.length > 4 ? `
+                                <div class="toggle-items">
+                                    <button class="toggle-btn" onclick="toggleLanguage('${lang.key}')">
+                                        ${isExpanded ? '← Show Less' : 'Show More →'} (${items.length - displayCount} more)
+                                    </button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    ` : `
+                        <div class="empty-state">
+                            <div class="empty-icon">📚</div>
+                            <div class="empty-text">No tutorials available yet</div>
+                        </div>
+                    `}
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    function createItemCard(item, langKey) {
+        return `
+            <div class="item-card" onclick="openItem('${item.title}', '${item.author}')">
+                <div class="item-thumbnail ${langKey}">
+                    <i class="bi bi-play-fill play-icon"></i>
+                </div>
+                <div class="item-info">
+                    <div class="item-title" title="${item.title}">${item.title}</div>
+                    <div class="item-author">by ${item.author}</div>
+                    <div class="item-stats">
+                        <span class="item-credits">⭐ ${item.credits}</span>
+                        <span class="item-views">👁️ ${formatViews(item.views)}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function formatViews(views) {
+        if (views >= 1000) return (views / 1000).toFixed(1) + 'K';
+        return views.toString();
+    }
+
+    function toggleLanguage(langKey) {
+        if (expandedLanguages.has(langKey)) {
+            expandedLanguages.delete(langKey);
+        } else {
+            expandedLanguages.add(langKey);
+        }
+        renderLanguages();
+    }
+
+    function setupSearch() {
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            
+            if (query === '') {
+                allItems = { ...mockItems };
+            } else {
+                allItems = {};
+                languages.forEach(lang => {
+                    allItems[lang.key] = mockItems[lang.key].filter(item =>
+                        item.title.toLowerCase().includes(query) ||
+                        item.author.toLowerCase().includes(query)
+                    );
+                });
+            }
+
+            renderLanguages();
+        });
+    }
+
+    function openItem(title, author) {
+        alert(`Opening: "${title}" by ${author}\n\nThis would redirect to the video player.`);
+    }
+
+    window.addEventListener('load', initPage);
+</script>
+
+</body>
+</html>

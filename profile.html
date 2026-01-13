@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile - Skill Share Wallet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Clerk.js -->
+    <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YnJpZWYtbGFkeWJ1Zy03MC5jbGVyay5hY2NvdW50cy5kZXYk" src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"></script>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(180deg, #1F3C54, #E6E6E6);
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Loading Screen */
+        #loadingScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1F3C54, #2F5873);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        /* Top Header */
+        .top-header {
+            background: #FFFFFF;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(31, 60, 84, 0.15);
+            z-index: 100;
+        }
+
+        .header-title {
+            font-weight: 600;
+            font-size: 18px;
+            color: #1F3C54;
+        }
+
+        .logout-top-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #ff6b6b, #ff5252);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-top-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        /* Profile Container */
+        .profile-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            background: #FFFFFF;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(31, 60, 84, 0.15);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .profile-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2F5873, #456882);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            font-size: 28px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .profile-info h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #333;
+        }
+
+        .profile-info p {
+            margin: 3px 0 0 0;
+            color: #666;
+            font-size: 13px;
+        }
+
+        /* Credit Wallet */
+        .credit-wallet {
+            background: linear-gradient(135deg, #2F5873, #1F3C54);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+            box-shadow: 0 10px 30px rgba(31, 60, 84, 0.4);
+            text-align: center;
+        }
+
+        .credit-wallet h3 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .credit-amount {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 5px 15px rgba(31, 60, 84, 0.15);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2F5873;
+            margin: 5px 0;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* Transactions Section */
+        .transactions-section {
+            background: #FFFFFF;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(31, 60, 84, 0.15);
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transactions-section h3 {
+            color: #1F3C54;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2F5873, #456882);
+            color: #FFFFFF;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        .transaction-details h4 {
+            margin: 0;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .transaction-details p {
+            margin: 3px 0 0 0;
+            font-size: 11px;
+            color: #999;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .empty-transactions {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+        }
+
+        .empty-transactions-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            background: #FFFFFF;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+        }
+
+        .nav-link {
+            color: #6c757d;
+            font-size: 11px;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 5px 10px;
+            transition: color 0.2s;
+        }
+
+        .nav-link i {
+            font-size: 20px;
+        }
+
+        .nav-link.active {
+            color: #2F5873;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .transactions-section {
+                max-height: 250px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="loadingScreen">
+    <div style="color: white; font-size: 18px;">Loading...</div>
+</div>
+
+<!-- Top Header -->
+<div class="top-header">
+    <div class="header-title">My Profile</div>
+    <button class="logout-top-btn" onclick="performLogout()">Logout</button>
+</div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar" id="avatarInitial">SK</div>
+            <div class="profile-info">
+                <h2 id="userName">User Name</h2>
+                <p id="userEmail">email@example.com</p>
+                <p id="joinDate"></p>
+            </div>
+        </div>
+
+        <!-- Wallet Card -->
+        <div class="credit-wallet">
+            <h3>💰 Total Credit Points</h3>
+            <div class="credit-amount" id="totalCredits">0</div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div style="font-size: 20px;">📤</div>
+                <div class="stat-value" id="uploadCount">0</div>
+                <div class="stat-label">Uploads</div>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 20px;">⭐</div>
+                <div class="stat-value" id="totalEarned">0</div>
+                <div class="stat-label">Credits</div>
+            </div>
+            <div class="stat-card">
+                <div style="font-size: 20px;">📅</div>
+                <div class="stat-value" id="daysActive">0</div>
+                <div class="stat-label">Days</div>
+            </div>
+        </div>
+
+        <!-- Transactions -->
+        <div class="transactions-section">
+            <h3>📜 Credit History</h3>
+            <div id="transactionsList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-link"><i class="bi bi-play-circle"></i><span>Watch</span></a>
+    <a href="upload.html" class="nav-link"><i class="bi bi-cloud-arrow-up"></i><span>Upload</span></a>
+    <a href="dashboard.html" class="nav-link"><i class="bi bi-book"></i><span>Classes</span></a>
+    <a href="profile.html" class="nav-link active"><i class="bi bi-person"></i><span>Profile</span></a>
+</nav>
+
+<script>
+async function performLogout() {
+    try {
+        const loadingScreen = document.getElementById("loadingScreen");
+        loadingScreen.style.display = "flex";
+        loadingScreen.innerHTML = '<p style="color: white; font-size: 18px;">Logging out...</p>';
+        await Clerk.signOut();
+        window.location.href = "index.html";
+    } catch (err) {
+        console.error("Logout error:", err);
+        alert("Logout failed: " + err.message);
+        document.getElementById("loadingScreen").style.display = "none";
+    }
+}
+
+window.addEventListener("load", async () => {
+    try {
+        await Clerk.load();
+        const loadingScreen = document.getElementById("loadingScreen");
+        
+        if (!Clerk.user) {
+            loadingScreen.innerHTML = '<p style="color: white; font-size: 18px;">Redirecting to login...</p>';
+            setTimeout(() => { window.location.href = "login.html"; }, 1500);
+            return;
+        }
+        
+        loadingScreen.style.display = "none";
+        loadProfileData();
+    } catch (err) {
+        console.error("Error:", err);
+        document.getElementById("loadingScreen").innerHTML = '<p style="color: white; font-size: 18px;">Error loading. Redirecting...</p>';
+        setTimeout(() => { window.location.href = "login.html"; }, 2000);
+    }
+});
+
+function loadProfileData() {
+    const firstName = Clerk.user.firstName || "User";
+    const lastName = Clerk.user.lastName || "";
+    const email = Clerk.user.emailAddresses?.[0]?.emailAddress || "No email";
+
+    document.getElementById("userName").textContent = `${firstName} ${lastName}`;
+    document.getElementById("userEmail").textContent = email;
+    document.getElementById("avatarInitial").textContent = (firstName[0] + (lastName[0] || "")).toUpperCase();
+
+    const joinDate = new Date(Clerk.user.createdAt);
+    const daysActive = Math.floor((new Date() - joinDate) / (1000 * 60 * 60 * 24));
+    document.getElementById("joinDate").textContent = `Joined ${joinDate.toLocaleDateString()}`;
+    document.getElementById("daysActive").textContent = Math.max(0, daysActive);
+
+    const walletData = JSON.parse(localStorage.getItem("userWallet") || '{"totalCredits": 0, "transactions": []}');
+    document.getElementById("totalCredits").textContent = walletData.totalCredits;
+    document.getElementById("totalEarned").textContent = walletData.totalCredits;
+
+    const uploadCount = walletData.transactions.filter(t => t.type === "upload").length;
+    document.getElementById("uploadCount").textContent = uploadCount;
+
+    displayTransactions(walletData.transactions);
+}
+
+function displayTransactions(transactions) {
+    const transactionsList = document.getElementById("transactionsList");
+    
+    if (transactions.length === 0) {
+        transactionsList.innerHTML = '<div class="empty-transactions"><div class="empty-transactions-icon">📋</div><p>No transactions yet. Start uploading to earn credits!</p></div>';
+        return;
+    }
+
+    const sorted = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+    transactionsList.innerHTML = sorted.map(transaction => {
+        const date = new Date(transaction.date);
+        const formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const amountSign = transaction.amount >= 0 ? '+' : '';
+        const amountClass = transaction.amount >= 0 ? 'text-success' : 'text-danger';
+
+        let actionBtn = '';
+        if (transaction.type === 'upload' && !transaction.reversed) {
+            actionBtn = `<button style="margin-top:5px; padding:3px 8px; background:#ff6b6b; color:white; border:none; border-radius:4px; font-size:11px; cursor:pointer;" onclick="deleteUpload('${transaction.uploadId}')">Delete</button>`;
+        }
+
+        return `
+            <div class="transaction-item">
+                <div style="display:flex; gap:10px; flex:1;">
+                    <div class="transaction-icon"><i class="bi bi-receipt"></i></div>
+                    <div class="transaction-details">
+                        <h4>${transaction.description}</h4>
+                        <p>${formattedDate}</p>
+                    </div>
+                </div>
+                <div style="text-align:right; min-width:70px;">
+                    <div class="transaction-amount ${amountClass}">${amountSign}${transaction.amount}</div>
+                    ${actionBtn}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function deleteUpload(uploadId) {
+    if (!confirm('Delete this upload and reverse the credits?')) return;
+
+    const walletData = JSON.parse(localStorage.getItem("userWallet") || '{"totalCredits": 0, "transactions": []}');
+    const matching = walletData.transactions.filter(t => t.uploadId === uploadId && t.type === 'upload' && !t.reversed);
+    
+    if (!matching.length) {
+        alert('Upload not found or already reversed.');
+        return;
+    }
+
+    const amountToReverse = matching.reduce((s, t) => s + (t.amount || 0), 0);
+    walletData.totalCredits -= amountToReverse;
+    
+    walletData.transactions.push({
+        date: new Date().toISOString(),
+        amount: -amountToReverse,
+        type: 'reversal',
+        description: `Reversed upload`
+    });
+
+    walletData.transactions = walletData.transactions.map(t => {
+        if (t.uploadId === uploadId && t.type === 'upload') {
+            return { ...t, reversed: true };
+        }
+        return t;
+    });
+
+    localStorage.setItem('userWallet', JSON.stringify(walletData));
+    loadProfileData();
+}
+</script>
+
+</body>
+</html>
+
+

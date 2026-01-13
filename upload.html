@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Content - Skill Share Wallet</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(180deg, #E6E6E6, #ffffff);
+        min-height: 100vh;
+        padding-bottom: 100px;
+    }
+
+    /* Header */
+    .header {
+        background: linear-gradient(135deg, #1F3C54 0%, #2F5873 100%);
+        color: white;
+        padding: 30px 0;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(31, 60, 84, 0.3);
+    }
+
+    .header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .header p {
+        margin: 5px 0 0 0;
+        opacity: 0.95;
+        font-size: 14px;
+    }
+
+    .back-btn {
+        color: white;
+        text-decoration: none;
+        font-size: 24px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .back-btn:hover {
+        transform: translateX(-5px);
+        color: white;
+    }
+
+    /* Upload Container */
+    .upload-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+
+    /* Upload Area */
+    .upload-area {
+        background: #FFFFFF;
+        border: 3px dashed #2F5873;
+        border-radius: 20px;
+        padding: 50px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .upload-area:hover {
+        border-color: #456882;
+        background: linear-gradient(
+            135deg,
+            rgba(69, 104, 130, 0.05),
+            rgba(47, 88, 115, 0.05)
+        );
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(47, 88, 115, 0.25);
+    }
+
+    .upload-area.dragover {
+        border-color: #1F3C54;
+        background: linear-gradient(
+            135deg,
+            rgba(69, 104, 130, 0.15),
+            rgba(47, 88, 115, 0.15)
+        );
+        box-shadow: 0 20px 50px rgba(31, 60, 84, 0.35);
+    }
+
+    .upload-icon {
+        font-size: 60px;
+        color: #2F5873;
+        margin-bottom: 15px;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .upload-text h3 {
+        color: #333;
+        font-weight: 600;
+        margin: 15px 0;
+    }
+
+    .upload-text p {
+        color: #666;
+        margin: 10px 0;
+    }
+
+    .upload-text .highlight {
+        color: #456882;
+        font-weight: 600;
+    }
+
+    .file-input {
+        display: none;
+    }
+
+    /* File Types */
+    .file-types {
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .file-types h4 {
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .file-type-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .file-type {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .file-type:hover {
+        background: linear-gradient(
+            135deg,
+            rgba(69, 104, 130, 0.1),
+            rgba(47, 88, 115, 0.1)
+        );
+        border-color: #2F5873;
+        transform: translateY(-5px);
+    }
+
+    .file-type-icon {
+        font-size: 32px;
+        margin-bottom: 8px;
+        color: #2F5873;
+    }
+
+    .file-type-name {
+        font-size: 12px;
+        color: #666;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    /* Upload Button */
+    .btn-upload {
+        background: linear-gradient(135deg, #2F5873 0%, #456882 100%);
+        color: white;
+        border: none;
+        padding: 14px 40px;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 15px;
+        font-size: 15px;
+        box-shadow: 0 10px 25px rgba(47, 88, 115, 0.4);
+    }
+
+    .btn-upload:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 35px rgba(47, 88, 115, 0.55);
+        color: white;
+    }
+
+    /* File List */
+    .file-list {
+        margin-top: 40px;
+    }
+
+    .file-list h4 {
+        color: #333;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .file-item {
+        background: #FFFFFF;
+        border-radius: 15px;
+        padding: 15px 20px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        animation: slideIn 0.3s ease;
+    }
+
+    .file-icon {
+        font-size: 28px;
+        color: #2F5873;
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+        height: 6px;
+        border-radius: 10px;
+        background: linear-gradient(90deg, #2F5873, #456882);
+        animation: progress 1s ease-in-out infinite;
+    }
+
+    /* Credit Points */
+    .credit-points-badge {
+        background: linear-gradient(135deg, #1F3C54, #456882);
+        color: #FFFFFF;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .credit-details {
+        background: #F2F6FA;
+        border-left: 4px solid #2F5873;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: #555;
+    }
+
+    .credit-details strong,
+    .evaluating-indicator {
+        color: #2F5873;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+        background: #FFFFFF;
+        box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.08);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+    }
+
+    .nav-link.active {
+        color: #2F5873;
+    }
+    </style>
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="upload-container">
+        <div class="d-flex align-items-center gap-3">
+            <a href="dashboard.html" class="back-btn">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            <div>
+                <h1>Upload Content</h1>
+                <p>Share your skills with the community</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content -->
+<div class="upload-container">
+
+    <!-- Upload Area -->
+    <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">
+            <i class="bi bi-cloud-arrow-up"></i>
+        </div>
+        <div class="upload-text">
+            <h3>Drag and drop your files here</h3>
+            <p>or <span class="highlight">click to browse</span></p>
+            <p style="font-size: 13px;">Supported formats: Video, Image, PDF, Excel, PowerPoint, Audio</p>
+        </div>
+    </div>
+
+    <input type="file" id="fileInput" class="file-input" multiple accept="
+        video/*,
+        image/*,
+        .pdf,
+        .doc,.docx,
+        .xls,.xlsx,
+        .ppt,.pptx,
+        audio/*">
+
+    <!-- File Types -->
+    <div class="file-types">
+        <h4>Supported File Types</h4>
+        <div class="file-type-grid">
+            <div class="file-type" onclick="selectFileType('video')">
+                <div class="file-type-icon"><i class="bi bi-film"></i></div>
+                <div class="file-type-name">Video</div>
+            </div>
+            <div class="file-type" onclick="selectFileType('image')">
+                <div class="file-type-icon"><i class="bi bi-image"></i></div>
+                <div class="file-type-name">Image</div>
+            </div>
+            <div class="file-type" onclick="selectFileType('pdf')">
+                <div class="file-type-icon"><i class="bi bi-file-pdf"></i></div>
+                <div class="file-type-name">PDF</div>
+            </div>
+            <div class="file-type" onclick="selectFileType('excel')">
+                <div class="file-type-icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+                <div class="file-type-name">Excel</div>
+            </div>
+            <div class="file-type" onclick="selectFileType('powerpoint')">
+                <div class="file-type-icon"><i class="bi bi-file-earmark-presentation"></i></div>
+                <div class="file-type-name">PowerPoint</div>
+            </div>
+            <div class="file-type" onclick="selectFileType('audio')">
+                <div class="file-type-icon"><i class="bi bi-music-note-beamed"></i></div>
+                <div class="file-type-name">Audio</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container" id="progressContainer">
+        <div class="progress-bar"></div>
+    </div>
+
+    <!-- Selected Files -->
+    <div class="file-list">
+        <h4>Selected Files</h4>
+        <div id="fileListContainer" class="empty-state">
+            <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+            <p>No files selected yet</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+    <div class="container d-flex justify-content-between text-center py-2">
+        <a href="dashboard.html" class="nav-link"><i class="bi bi-play-circle"></i><span>Watch</span></a>
+        <a href="upload.html" class="nav-link active"><i class="bi bi-cloud-arrow-up"></i><span>Upload</span></a>
+        <a href="dashboard.html" class="nav-link"><i class="bi bi-search"></i><span>Search</span></a>
+        <a href="dashboard.html" class="nav-link"><i class="bi bi-book"></i><span>Classes</span></a>
+        <a href="dashboard.html" class="nav-link"><i class="bi bi-person"></i><span>Profile</span></a>
+    </div>
+</nav>
+
+<script src="gemini-evaluator.js"></script>
+<script>
+    const uploadArea = document.getElementById('uploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const fileListContainer = document.getElementById('fileListContainer');
+    const progressContainer = document.getElementById('progressContainer');
+
+    let selectedFiles = [];
+    
+    // Initialize Gemini evaluator with your API key
+    // Get your free API key from: https://aistudio.google.com/
+    const evaluator = new ContentEvaluator("AIzaSyBOdbYzdI18M1dxZ0CqbwOIbY4jsI1tPQo");
+
+    // Click to upload
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    // Drag and drop
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        handleFiles(e.dataTransfer.files);
+    });
+
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+        handleFiles(e.target.files);
+    });
+
+    // Handle file selection
+    function handleFiles(files) {
+        selectedFiles = Array.from(files);
+        displayFileList();
+        showProgressBar();
+    }
+
+    // Display file list
+    function displayFileList() {
+        if (selectedFiles.length === 0) {
+            fileListContainer.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+                    <p>No files selected yet</p>
+                </div>
+            `;
+            return;
+        }
+
+        fileListContainer.innerHTML = selectedFiles.map((file, index) => {
+            const fileIcon = getFileIcon(file.type);
+            const fileSize = formatFileSize(file.size);
+            const uploadDate = new Date().toLocaleDateString();
+
+            return `
+                <div class="file-item">
+                    <div class="file-info">
+                        <div class="file-icon">${fileIcon}</div>
+                        <div class="file-details">
+                            <h5>${file.name}</h5>
+                            <p>Uploaded on ${uploadDate}</p>
+                            <div class="evaluating-indicator" id="eval-${index}">
+                                <i class="bi bi-hourglass-split"></i> Evaluating credits...
+                            </div>
+                        </div>
+                    </div>
+                    <div class="file-size">${fileSize}</div>
+                    <button class="remove-btn" onclick="removeFile(${index})">Remove</button>
+                </div>
+            `;
+        }).join('');
+
+        // Evaluate each file for credit points
+        selectedFiles.forEach((file, index) => {
+            evaluateFileCredits(file, index);
+        });
+    }
+
+    // Evaluate file and assign credit points
+    async function evaluateFileCredits(file, index) {
+        try {
+            // Extract metadata from file
+            const metadata = {
+                duration: 0, // Would extract from video/audio metadata in production
+                quality: "standard",
+                size: file.size
+            };
+
+            // Call Gemini evaluator
+            const evaluation = await evaluator.evaluateContent(file, metadata);
+
+            // Update the evaluation display
+            const evalElement = document.getElementById(`eval-${index}`);
+            if (evalElement && evaluation.success) {
+                evalElement.innerHTML = `
+                    <span class="credit-points-badge">
+                        ⭐ ${evaluation.totalPoints} Credits
+                    </span>
+                    <div class="credit-details">
+                        <strong>Base:</strong> ${evaluation.creditPoints} pts | 
+                        <strong>Bonus:</strong> ${evaluation.bonusPoints} pts | 
+                        <strong>Quality:</strong> ${evaluation.quality}
+                    </div>
+                `;
+                
+                // Store evaluation data with file
+                file.evaluation = evaluation;
+                console.log("File evaluation:", evaluation);
+            } else if (evalElement) {
+                evalElement.innerHTML = `
+                    <span class="credit-points-badge">
+                        ⭐ ${evaluation.totalPoints} Credits (Estimated)
+                    </span>
+                `;
+                file.evaluation = evaluation;
+            }
+        } catch (error) {
+            console.error("Error evaluating file:", error);
+            const evalElement = document.getElementById(`eval-${index}`);
+            if (evalElement) {
+                evalElement.innerHTML = `<span style="color: #999;">Evaluation pending...</span>`;
+            }
+        }
+    }
+
+    // Get file icon
+    function getFileIcon(fileType) {
+        if (fileType.includes('video')) return '<i class="bi bi-film"></i>';
+        if (fileType.includes('image')) return '<i class="bi bi-image"></i>';
+        if (fileType.includes('pdf')) return '<i class="bi bi-file-pdf"></i>';
+        if (fileType.includes('spreadsheet') || fileType.includes('excel')) return '<i class="bi bi-file-earmark-spreadsheet"></i>';
+        if (fileType.includes('presentation') || fileType.includes('powerpoint')) return '<i class="bi bi-file-earmark-presentation"></i>';
+        if (fileType.includes('audio')) return '<i class="bi bi-music-note-beamed"></i>';
+        return '<i class="bi bi-file-earmark"></i>';
+    }
+
+    // Format file size
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+
+    // Remove file
+    function removeFile(index) {
+        selectedFiles.splice(index, 1);
+        displayFileList();
+        if (selectedFiles.length === 0) {
+            progressContainer.classList.remove('show');
+        }
+    }
+
+    // Show progress bar
+    function showProgressBar() {
+        progressContainer.classList.add('show');
+        setTimeout(() => {
+            // Calculate total credits
+            const totalCredits = selectedFiles.reduce((sum, file) => {
+                return sum + (file.evaluation?.totalPoints || 0);
+            }, 0);
+
+            if (totalCredits > 0) {
+                // Save credits to user wallet
+                saveCreditsToWallet(totalCredits);
+                
+                // Show congratulations popup
+                showCreditCongrats(totalCredits);
+                // Clear selected files after awarding credits to avoid double-award
+                selectedFiles = [];
+                displayFileList();
+            } else {
+                alert(`✅ ${selectedFiles.length} file(s) ready to upload!`);
+            }
+
+            progressContainer.classList.remove('show');
+        }, 3000);
+    }
+
+    // Save credits to wallet
+    function saveCreditsToWallet(credits) {
+        // Get existing wallet data
+        const walletData = JSON.parse(localStorage.getItem("userWallet") || '{"totalCredits": 0, "transactions": []}');
+        // Create a unique upload id for this batch
+        const uploadId = 'upload_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+        // Add transaction (one transaction representing this upload batch)
+        walletData.totalCredits += credits;
+        walletData.transactions.push({
+            uploadId: uploadId,
+            date: new Date().toISOString(),
+            amount: credits,
+            type: "upload",
+            description: `Earned from ${selectedFiles.length} file upload(s)`,
+            fileCount: selectedFiles.length,
+            files: selectedFiles.map(f => f.name),
+            reversed: false
+        });
+
+        // Save back to localStorage
+        localStorage.setItem("userWallet", JSON.stringify(walletData));
+        console.log("Credits saved to wallet:", walletData);
+    }
+
+    // Show credit congratulations popup
+    function showCreditCongrats(credits) {
+        // Create modal overlay
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        `;
+
+        // Create congratulations card
+        const congrats = document.createElement('div');
+        congrats.style.cssText = `
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: popUp 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        `;
+
+        congrats.innerHTML = `
+            <div style="font-size: 60px; margin-bottom: 20px; animation: bounce 0.6s ease infinite;">🎉</div>
+            <h2 style="color: #333; margin: 10px 0; font-size: 28px;">Congratulations!</h2>
+            <p style="color: #666; margin: 15px 0; font-size: 16px;">You've earned</p>
+            
+            <div style="
+                background: linear-gradient(135deg, #FFD700, #FFA500);
+                border-radius: 15px;
+                padding: 20px;
+                margin: 20px 0;
+                color: #333;
+            ">
+                <div style="font-size: 48px; font-weight: 700; margin-bottom: 5px;">+${credits}</div>
+                <div style="font-size: 16px; font-weight: 600;">Credits Added to Your Wallet!</div>
+            </div>
+
+            <p style="color: #999; margin: 15px 0; font-size: 14px;">You can view your total credits in your profile</p>
+
+            <button onclick="this.closest('div').parentElement.remove(); this.closest('div').parentElement.parentElement.remove();" style="
+                background: linear-gradient(135deg, #00b16a, #00d084);
+                color: white;
+                border: none;
+                padding: 12px 30px;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+                font-size: 15px;
+                margin-top: 15px;
+                transition: transform 0.2s;
+            " onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                Got It!
+            </button>
+        `;
+
+        // Add styles for animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes popUp {
+                0% {
+                    transform: scale(0.3) translateY(50px);
+                    opacity: 0;
+                }
+                100% {
+                    transform: scale(1) translateY(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes bounce {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        overlay.appendChild(congrats);
+        document.body.appendChild(overlay);
+
+        // Auto close after 5 seconds
+        setTimeout(() => {
+            overlay.style.animation = 'fadeIn 0.3s ease reverse';
+            setTimeout(() => {
+                overlay.remove();
+            }, 300);
+        }, 5000);
+    }
+
+    // Select file type
+    function selectFileType(type) {
+        const fileTypeMap = {
+            'video': 'video/*',
+            'image': 'image/*',
+            'pdf': '.pdf',
+            'excel': '.xls,.xlsx',
+            'powerpoint': '.ppt,.pptx',
+            'audio': 'audio/*'
+        };
+
+        fileInput.accept = fileTypeMap[type];
+        fileInput.click();
+    }
+</script>
+
+</body>
+</html>

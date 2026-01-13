@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Verify Email</title>
+
+  <script
+    async
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_YnJpZWYtbGFkeWJ1Zy03MC5jbGVyay5hY2NvdW50cy5kZXYk"
+    src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+  </script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="page">
+  <div class="card">
+
+    <div class="left">
+      <h1>Verify your email<span>.</span></h1>
+      <p class="muted">
+        We sent a verification code to your email.
+        Please enter it below.
+      </p>
+
+      <form id="verifyForm">
+        <input
+          type="text"
+          id="code"
+          placeholder="Enter verification code"
+          required
+        />
+
+        <button type="submit">Verify</button>
+      </form>
+
+      <p id="error"></p>
+    </div>
+
+    <div class="right">
+      <img src="mountain.jpg">
+    </div>
+
+  </div>
+</div>
+
+<script src="verify.js"></script>
+</body>
+</html>
